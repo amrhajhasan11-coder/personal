@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظّم حياتي</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #334155;
+    --accent: #6366f1;
+    --accent-2: #8b5cf6;
+    --good: #10b981;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, 'Arial', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    direction: rtl;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .date-info { color: var(--muted); font-size: 14px; }
+  .date-info strong { color: var(--text); }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 12px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: var(--panel-2); color: var(--text); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border-color: transparent;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  input, select, textarea {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    direction: rtl;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button.primary {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  button.primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  button.icon {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  button.icon:hover { background: var(--panel-2); color: var(--text); }
+  button.icon.delete:hover { color: var(--bad); }
+
+  /* Tasks */
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+  .task-item:hover { border-color: var(--accent); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-text { text-decoration: line-through; }
+  .task-checkbox {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+  .task-text { flex: 1; }
+  .task-priority {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .priority-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .priority-medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .priority-low { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    padding: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .stat-box .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .stat-box .value { font-size: 26px; font-weight: 700; }
+  .stat-box.good .value { color: var(--good); }
+  .stat-box.bad .value { color: var(--bad); }
+  .stat-box.accent .value { color: var(--accent); }
+
+  /* Expenses */
+  .expense-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .expense-type {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .type-income { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .type-expense { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .expense-category { color: var(--muted); font-size: 13px; }
+  .expense-amount { font-weight: 700; }
+  .expense-amount.income { color: var(--good); }
+  .expense-amount.expense { color: var(--bad); }
+
+  /* Habits */
+  .habit-item {
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .habit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .habit-name { font-weight: 600; font-size: 16px; }
+  .habit-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .habit-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-direction: column;
+  }
+  .day-cell:hover { border-color: var(--accent); }
+  .day-cell.done {
+    background: linear-gradient(135deg, var(--good), #059669);
+    color: white;
+    border-color: transparent;
+  }
+  .day-cell.today {
+    border-color: var(--accent);
+    border-width: 2px;
+  }
+
+  /* Schedule */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .day-column {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 200px;
+  }
+  .day-column.today { border-color: var(--accent); border-width: 2px; }
+  .day-header {
+    font-weight: 600;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .day-header .day-num { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .appointment {
+    background: var(--panel);
+    border-right: 3px solid var(--accent);
+    padding: 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    position: relative;
+  }
+  .appointment .time { color: var(--accent); font-weight: 600; font-size: 11px; }
+  .appointment .title { margin-top: 2px; }
+  .appointment .remove {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .appointment .remove:hover { color: var(--bad); }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 14px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: transparent;
+  }
+
+  /* === Daily System Tab === */
+  .ds-hero {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    color: white;
+  }
+  .ds-hero h2 { font-size: 22px; margin-bottom: 8px; }
+  .ds-hero p { opacity: 0.9; font-size: 14px; line-height: 1.6; }
+  .ds-progress-bar {
+    margin-top: 16px;
+    background: rgba(0,0,0,0.25);
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ds-progress-fill {
+    height: 100%;
+    background: var(--good);
+    transition: width 0.4s;
+    border-radius: 6px;
+  }
+
+  .ds-subtabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .ds-subtab {
+    padding: 8px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .ds-subtab.active {
+    background: var(--accent);
+    color: white;
+    border-color: transparent;
+  }
+  .ds-pane { display: none; }
+  .ds-pane.active { display: block; animation: fadeIn 0.3s; }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .timeline-item.done {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: var(--good);
+  }
+  .timeline-item .ti-time {
+    font-weight: 700;
+    color: var(--accent-2);
+    font-size: 13px;
+    text-align: center;
+  }
+  .timeline-item .ti-content { font-size: 14px; line-height: 1.6; }
+  .timeline-item .ti-content strong { color: var(--text); display: block; margin-bottom: 4px; }
+  .timeline-item .ti-content small { color: var(--muted); font-size: 12px; }
+  .timeline-item .ti-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    background: var(--panel-2);
+    border-radius: 6px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .timeline-item .ti-tag.sup { background: rgba(139, 92, 246, 0.2); color: var(--accent-2); }
+  .timeline-item .ti-tag.food { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+  .ti-check {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--panel-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: transparent;
+    transition: all 0.2s;
+  }
+  .ti-check.checked {
+    background: var(--good);
+    border-color: var(--good);
+    color: white;
+  }
+
+  .sup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .sup-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sup-card h3 {
+    font-size: 16px;
+    color: var(--accent-2);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sup-card .sup-dose {
+    font-size: 12px;
+    background: var(--panel-2);
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: var(--text);
+    font-weight: normal;
+  }
+  .sup-card .sup-row {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    margin: 6px 0;
+    color: var(--muted);
+  }
+  .sup-card .sup-row b { color: var(--text); min-width: 70px; }
+  .sup-card .sup-why {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .workout-day {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .workout-day h4 {
+    color: var(--accent);
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .workout-day h4 .focus-tag {
+    background: var(--panel-2);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: normal;
+  }
+  .workout-day .ex-list { font-size: 13px; line-height: 1.8; color: var(--text); }
+  .workout-day .ex-cardio { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .meal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .meal-card h4 {
+    color: var(--warn);
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .meal-card .meal-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .meal-card .meal-opt {
+    background: var(--panel-2);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .meal-card .meal-opt .opt-num {
+    font-size: 11px;
+    color: var(--accent-2);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .meal-card .meal-macros {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .rule-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .rule-item .rule-num {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rule-item .rule-text strong { display: block; margin-bottom: 4px; font-size: 14px; }
+  .rule-item .rule-text small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .reset-btn {
+    background: var(--bad);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+
+  @media (max-width: 768px) {
+    header { flex-direction: column; gap: 10px; text-align: center; }
+    .schedule-grid { grid-template-columns: 1fr; }
+    .expense-item { grid-template-columns: 1fr 1fr; }
+    .timeline-item { grid-template-columns: 70px 1fr auto; gap: 8px; padding: 10px; }
+    .timeline-item .ti-time { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>منظّم حياتي</h1>
+      <div class="date-info" id="dateDisplay"></div>
+    </div>
+    <div class="date-info">
+      البيانات محفوظة تلقائياً على جهازك
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tasks">المهام</button>
+    <button class="tab-btn" data-tab="expenses">المصاريف</button>
+    <button class="tab-btn" data-tab="habits">العادات</button>
+    <button class="tab-btn" data-tab="schedule">الجدول</button>
+    <button class="tab-btn" data-tab="daily-system">نظام يومي</button>
+    <button class="tab-btn" data-tab="dashboard">نظرة عامة</button>
+  </div>
+
+  <!-- TASKS TAB -->
+  <div id="tasks" class="tab-content active">
+    <div class="card">
+      <h2>إضافة مهمة جديدة</h2>
+      <div class="input-row">
+        <input type="text" id="taskInput" placeholder="شو المهمة اللي بدك تعملها؟">
+        <select id="taskPriority">
+          <option value="high">أولوية عالية</option>
+          <option value="medium" selected>أولوية متوسطة</option>
+          <option value="low">أولوية منخفضة</option>
+        </select>
+        <input type="date" id="taskDue">
+        <button class="primary" onclick="addTask()">إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>قائمة المهام</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="pending">قيد الإنجاز</button>
+        <button class="filter-btn" data-filter="done">منجزة</button>
+        <button class="filter-btn" data-filter="today">اليوم</button>
+      </div>
+      <div id="tasksList"></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES TAB -->
+  <div id="expenses" class="tab-content">
+    <div class="stats-grid">
+      <div class="stat-box good">
+        <div class="label">الدخل الشهري</div>
+        <div class="value" id="monthIncome">0</div>
+      </div>
+      <div class="stat-box bad">
+        <div class="label">المصاريف الشهرية</div>
+        <div class="value" id="monthExpenses">0</div>
+      </div>
+      <div class="stat-box accent">
+        <div class="label">الرصيد</div>
+        <div class="value" id="monthBalance">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>إضافة حركة مالية</h2>
+      <div class="input-row">
+        <select id="expenseType">
+          <option value="expense">مصروف</option>
+          <option value="income">دخل</option>
+        </select>
+        <input type="text" id="expenseDesc" placeholder="الوصف (مثلاً: سوبرماركت)">
+        <select id="expenseCategory">
+          <option value="طعام">طعام</option>
+          <option value="مواصلات">مواصلات</option>
+          <option value="فواتير">فواتير</option>
+          <option value="ترفيه">ترفيه</option>
+          <option value="صحة">صحة</option>
+          <option value="تسوق">تسوق</option>
+          <option value="راتب">راتب</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <input type="number" id="expenseAmount" placeholder="المبلغ" step="0.01">
+        <button class="primary" onclick="addExpense()">إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>آخر الحركات</h2>
+      <div id="expensesList"></div>
+    </div>
+  </div>
+
+  <!-- HABITS TAB -->
+  <div id="habits" class="tab-content">
+    <div class="card">
+      <h2>إضافة عادة جديدة</h2>
+      <div class="input-row">
+        <input type="text" id="habitInput" placeholder="مثلاً: قراءة 20 دقيقة، شرب 2 لتر ماء، رياضة">
+        <button class="primary" onclick="addHabit()">إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>عاداتي (آخر 7 أيام)</h2>
+      <div id="habitsList"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE TAB -->
+  <div id="schedule" class="tab-content">
+    <div class="card">
+      <h2>إضافة موعد</h2>
+      <div class="input-row">
+        <input type="date" id="apptDate">
+        <input type="time" id="apptTime">
+        <input type="text" id="apptTitle" placeholder="عنوان الموعد">
+        <button class="primary" onclick="addAppointment()">إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>جدول الأسبوع</h2>
+      <div id="scheduleGrid" class="schedule-grid"></div>
+    </div>
+  </div>
+
+  <!-- DAILY SYSTEM TAB -->
+  <div id="daily-system" class="tab-content">
+    <div class="ds-hero">
+      <h2>نظامي اليومي المدعوم علمياً</h2>
+      <p>عادات + مكملات + أكل + تمرين — مصمّم لبناء عضل، تركيز ذهني، وصحة عامة. علّم على كل عادة بتنفّذها ليتحدّث شريط الإنجاز.</p>
+      <div class="ds-progress-bar"><div class="ds-progress-fill" id="dsProgressFill" style="width: 0%"></div></div>
+      <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px;">
+        <span id="dsProgressText">0 / 15 عادة</span>
+        <button class="reset-btn" onclick="resetDailySystem()">إعادة تعيين اليوم</button>
+      </div>
+    </div>
+
+    <div class="ds-subtabs">
+      <button class="ds-subtab active" data-pane="ds-timeline">الجدول اليومي</button>
+      <button class="ds-subtab" data-pane="ds-supplements">المكملات</button>
+      <button class="ds-subtab" data-pane="ds-food">الأكل</button>
+      <button class="ds-subtab" data-pane="ds-workout">التمرين</button>
+      <button class="ds-subtab" data-pane="ds-rules">قواعد ذهبية</button>
+    </div>
+
+    <div id="ds-timeline" class="ds-pane active">
+      <div class="card">
+        <h2>جدولك اليومي</h2>
+        <div id="dsTimeline"></div>
+      </div>
+    </div>
+
+    <div id="ds-supplements" class="ds-pane">
+      <div class="card">
+        <h2>دليل المكملات — جرعة + توقيت + الفائدة</h2>
+        <div class="sup-grid" id="dsSupplements"></div>
+      </div>
+    </div>
+
+    <div id="ds-food" class="ds-pane">
+      <div class="card">
+        <h2>وجبات أسبوعية متوازنة</h2>
+        <div id="dsMeals"></div>
+      </div>
+    </div>
+
+    <div id="ds-workout" class="ds-pane">
+      <div class="card">
+        <h2>خطة تمرين أسبوعية</h2>
+        <div id="dsWorkout"></div>
+      </div>
+    </div>
+
+    <div id="ds-rules" class="ds-pane">
+      <div class="card">
+        <h2>12 قاعدة ذهبية مدعومة علمياً</h2>
+        <div id="dsRules"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="dashboard" class="tab-content">
+    <div class="stats-grid">
+      <div class="stat-box accent">
+        <div class="label">مهام اليوم</div>
+        <div class="value" id="dashTodayTasks">0</div>
+      </div>
+      <div class="stat-box good">
+        <div class="label">مهام منجزة هذا الأسبوع</div>
+        <div class="value" id="dashWeekDone">0</div>
+      </div>
+      <div class="stat-box accent">
+        <div class="label">عادات أنجزتها اليوم</div>
+        <div class="value" id="dashHabitsToday">0</div>
+      </div>
+      <div class="stat-box good">
+        <div class="label">أطول سلسلة عادات</div>
+        <div class="value" id="dashLongestStreak">0</div>
+      </div>
+      <div class="stat-box good">
+        <div class="label">دخل الشهر</div>
+        <div class="value" id="dashIncome">0</div>
+      </div>
+      <div class="stat-box bad">
+        <div class="label">مصاريف الشهر</div>
+        <div class="value" id="dashExpense">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>مواعيد اليوم</h2>
+      <div id="dashToday"></div>
+    </div>
+
+    <div class="card">
+      <h2>إدارة البيانات</h2>
+      <div class="input-row">
+        <button class="primary" onclick="exportData()">تصدير بياناتي (نسخة احتياطية)</button>
+        <label class="primary" style="cursor:pointer; display:inline-flex; align-items:center;">
+          استيراد بيانات
+          <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+        </label>
+      </div>
+      <p style="color:var(--muted); font-size:13px; margin-top:10px;">
+        كل البيانات محفوظة على جهازك فقط. ننصح بتصدير نسخة احتياطية كل فترة.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============ STATE ============
+const STORAGE_KEY = 'personal_organizer_v1';
+let state = {
+  tasks: [],
+  expenses: [],
+  habits: [],
+  appointments: []
+};
+let currentFilter = 'all';
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      state = JSON.parse(saved);
+      state.tasks = state.tasks || [];
+      state.expenses = state.expenses || [];
+      state.habits = state.habits || [];
+      state.appointments = state.appointments || [];
+    } catch(e) { console.error(e); }
+  }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ============ HELPERS ============
+function formatDate(d) {
+  const date = typeof d === 'string' ? new Date(d) : d;
+  return date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function todayISO() {
+  return new Date().toISOString().split('T')[0];
+}
+function daysAgoISO(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().split('T')[0];
+}
+function genId() { return Date.now() + '_' + Math.random().toString(36).substr(2, 5); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// ============ TASKS ============
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if (!text) return;
+  state.tasks.unshift({
+    id: genId(),
+    text,
+    priority: document.getElementById('taskPriority').value,
+    due: document.getElementById('taskDue').value || null,
+    done: false,
+    created: todayISO()
+  });
+  input.value = '';
+  document.getElementById('taskDue').value = '';
+  saveState();
+  renderTasks();
+  renderDashboard();
+}
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveState(); renderTasks(); renderDashboard(); }
+}
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState();
+  renderTasks();
+  renderDashboard();
+}
+function renderTasks() {
+  const list = document.getElementById('tasksList');
+  let tasks = [...state.tasks];
+  if (currentFilter === 'pending') tasks = tasks.filter(t => !t.done);
+  else if (currentFilter === 'done') tasks = tasks.filter(t => t.done);
+  else if (currentFilter === 'today') tasks = tasks.filter(t => t.due === todayISO());
+
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="empty">ما في مهام بهاي القائمة. جرّب تضيف مهمة جديدة!</div>';
+    return;
+  }
+  const pLabel = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
+  list.innerHTML = tasks.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+      <div class="task-text">
+        <div>${escapeHtml(t.text)}</div>
+        ${t.due ? `<div style="color:var(--muted); font-size:12px; margin-top:4px;">موعد: ${formatDate(t.due)}</div>` : ''}
+      </div>
+      <span class="task-priority priority-${t.priority}">${pLabel[t.priority]}</span>
+      <button class="icon delete" onclick="deleteTask('${t.id}')" title="حذف">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============ EXPENSES ============
+function addExpense() {
+  const desc = document.getElementById('expenseDesc').value.trim();
+  const amount = parseFloat(document.getElementById('expenseAmount').value);
+  if (!desc || !amount || amount <= 0) return;
+  state.expenses.unshift({
+    id: genId(),
+    type: document.getElementById('expenseType').value,
+    desc,
+    category: document.getElementById('expenseCategory').value,
+    amount,
+    date: todayISO()
+  });
+  document.getElementById('expenseDesc').value = '';
+  document.getElementById('expenseAmount').value = '';
+  saveState();
+  renderExpenses();
+  renderDashboard();
+}
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  saveState();
+  renderExpenses();
+  renderDashboard();
+}
+function renderExpenses() {
+  const list = document.getElementById('expensesList');
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  let income = 0, expense = 0;
+  state.expenses.forEach(e => {
+    if (e.date >= monthStart) {
+      if (e.type === 'income') income += e.amount;
+      else expense += e.amount;
+    }
+  });
+  document.getElementById('monthIncome').textContent = income.toFixed(2);
+  document.getElementById('monthExpenses').textContent = expense.toFixed(2);
+  document.getElementById('monthBalance').textContent = (income - expense).toFixed(2);
+
+  if (state.expenses.length === 0) {
+    list.innerHTML = '<div class="empty">ما في حركات مالية بعد.</div>';
+    return;
+  }
+  list.innerHTML = state.expenses.slice(0, 50).map(e => `
+    <div class="expense-item">
+      <span class="expense-type type-${e.type}">${e.type === 'income' ? 'دخل' : 'مصروف'}</span>
+      <div>
+        <div>${escapeHtml(e.desc)}</div>
+        <div class="expense-category">${escapeHtml(e.category)} • ${formatDate(e.date)}</div>
+      </div>
+      <span class="expense-amount ${e.type}">${e.type === 'income' ? '+' : '-'}${e.amount.toFixed(2)}</span>
+      <button class="icon delete" onclick="deleteExpense('${e.id}')" title="حذف">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============ HABITS ============
+function addHabit() {
+  const input = document.getElementById('habitInput');
+  const name = input.value.trim();
+  if (!name) return;
+  state.habits.push({
+    id: genId(),
+    name,
+    log: {} // { 'YYYY-MM-DD': true }
+  });
+  input.value = '';
+  saveState();
+  renderHabits();
+  renderDashboard();
+}
+function toggleHabitDay(id, date) {
+  const h = state.habits.find(h => h.id === id);
+  if (!h) return;
+  if (h.log[date]) delete h.log[date];
+  else h.log[date] = true;
+  saveState();
+  renderHabits();
+  renderDashboard();
+}
+function deleteHabit(id) {
+  if (!confirm('متأكد بدك تحذف هاي العادة؟')) return;
+  state.habits = state.habits.filter(h => h.id !== id);
+  saveState();
+  renderHabits();
+  renderDashboard();
+}
+function renderHabits() {
+  const list = document.getElementById('habitsList');
+  if (state.habits.length === 0) {
+    list.innerHTML = '<div class="empty">ما في عادات بعد. أضف عادة لتبلش تتابعها!</div>';
+    return;
+  }
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(daysAgoISO(i));
+  const dayLabels = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  list.innerHTML = state.habits.map(h => {
+    const cells = days.map(d => {
+      const dn = new Date(d).getDay();
+      const done = !!h.log[d];
+      return `<div style="text-align:center;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">${dayLabels[dn]}</div>
+        <div onclick="toggleHabitDay('${h.id}','${d}')" style="cursor:pointer; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:${done?'var(--good)':'var(--panel-2)'}; color:white; font-weight:700; margin:0 auto;">${done?'✓':''}</div>
+      </div>`;
+    }).join('');
+    const streak = (() => {
+      let s = 0;
+      for (let i = 0; i < 365; i++) {
+        const d = daysAgoISO(i);
+        if (h.log[d]) s++; else break;
+      }
+      return s;
+    })();
+    return `<div style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>${escapeHtml(h.name)}</strong>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span style="font-size:12px; color:var(--muted);">سلسلة: <b style="color:var(--good);">${streak}</b> يوم</span>
+          <button class="icon delete" onclick="deleteHabit('${h.id}')" title="حذف">✕</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px;">${cells}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ APPOINTMENTS / SCHEDULE ============
+function addAppointment() {
+  const date = document.getElementById('apptDate').value;
+  const time = document.getElementById('apptTime').value;
+  const title = document.getElementById('apptTitle').value.trim();
+  if (!date || !title) return;
+  state.appointments.push({ id: genId(), date, time: time || '00:00', title });
+  document.getElementById('apptTitle').value = '';
+  document.getElementById('apptTime').value = '';
+  saveState();
+  renderSchedule();
+  renderDashboard();
+}
+function deleteAppointment(id) {
+  state.appointments = state.appointments.filter(a => a.id !== id);
+  saveState();
+  renderSchedule();
+  renderDashboard();
+}
+function renderSchedule() {
+  const grid = document.getElementById('scheduleGrid');
+  const today = new Date();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  const dayLabels = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  grid.innerHTML = days.map(d => {
+    const dayApts = state.appointments
+      .filter(a => a.date === d)
+      .sort((a,b) => a.time.localeCompare(b.time));
+    const dn = new Date(d).getDay();
+    return `<div style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div style="font-weight:700; color:var(--accent); margin-bottom:8px;">${dayLabels[dn]} <span style="color:var(--muted); font-size:12px; font-weight:normal;">${formatDate(d)}</span></div>
+      ${dayApts.length === 0 ? '<div style="color:var(--muted); font-size:13px;">ما في مواعيد</div>' :
+        dayApts.map(a => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:var(--panel-2); border-radius:8px; margin-bottom:6px; font-size:13px;">
+          <div><b style="color:var(--accent-2);">${a.time}</b> ${escapeHtml(a.title)}</div>
+          <button class="icon delete" onclick="deleteAppointment('${a.id}')" title="حذف">✕</button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ============ DASHBOARD ============
+function renderDashboard() {
+  const today = todayISO();
+  document.getElementById('dashTodayTasks').textContent =
+    state.tasks.filter(t => !t.done && t.due === today).length;
+
+  const weekAgo = daysAgoISO(7);
+  document.getElementById('dashWeekDone').textContent =
+    state.tasks.filter(t => t.done && t.created >= weekAgo).length;
+
+  document.getElementById('dashHabitsToday').textContent =
+    state.habits.filter(h => h.log[today]).length;
+
+  let longest = 0;
+  state.habits.forEach(h => {
+    let s = 0;
+    for (let i = 0; i < 365; i++) {
+      const d = daysAgoISO(i);
+      if (h.log[d]) s++; else break;
+    }
+    if (s > longest) longest = s;
+  });
+  document.getElementById('dashLongestStreak').textContent = longest;
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  let inc = 0, exp = 0;
+  state.expenses.forEach(e => {
+    if (e.date >= monthStart) {
+      if (e.type === 'income') inc += e.amount;
+      else exp += e.amount;
+    }
+  });
+  document.getElementById('dashIncome').textContent = inc.toFixed(2);
+  document.getElementById('dashExpense').textContent = exp.toFixed(2);
+
+  // Today's appointments
+  const todayApts = state.appointments
+    .filter(a => a.date === today)
+    .sort((a,b) => a.time.localeCompare(b.time));
+  const dt = document.getElementById('dashToday');
+  if (todayApts.length === 0) {
+    dt.innerHTML = '<div class="empty">ما في مواعيد اليوم.</div>';
+  } else {
+    dt.innerHTML = todayApts.map(a => `<div style="display:flex; justify-content:space-between; padding:10px; background:var(--panel-2); border-radius:8px; margin-bottom:6px;">
+      <div><b style="color:var(--accent-2);">${a.time}</b> ${escapeHtml(a.title)}</div>
+    </div>`).join('');
+  }
+}
+
+// ============ EXPORT / IMPORT ============
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'منظم_حياتي_backup_' + todayISO() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!confirm('هاد رح يستبدل كل بياناتك الحالية. متأكد؟')) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      state = JSON.parse(e.target.result);
+      saveState();
+      renderAll();
+      alert('تم استيراد البيانات بنجاح!');
+    } catch (err) { alert('ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+}
+
+// ============ DAILY SYSTEM (نظام يومي) ============
+const DAILY_TIMELINE = [
+  { time: "06:30", title: "صحيان + ضوء شمس 5-10 د", note: "بيضبط الساعة البيولوجية والمزاج", tags: [] },
+  { time: "07:00", title: "حركة خفيفة + كاسة مي 500 مل", note: "رشة ملح بالمي لتعويض الإلكتروليت", tags: [] },
+  { time: "07:15", title: "فطور بروتيني (30-40غ بروتين)", note: "بيض + شوفان + توت + قهوة", tags: [{t:"فيتامين D + Multi", c:"sup"}, {t:"فطور", c:"food"}] },
+  { time: "08:00", title: "Deep Work (90 د)", note: "أول جلسة شغل بأعلى تركيز — بدون موبايل", tags: [] },
+  { time: "10:00", title: "استراحة + مشي خفيف 10 د", note: "حفنة لوز/جوز", tags: [{t:"سناك", c:"food"}] },
+  { time: "12:30", title: "غدا متوازن", note: "بروتين + رز/برغل + خضار + زيت زيتون", tags: [{t:"زنك 15-25 ملغ", c:"sup"}, {t:"غدا", c:"food"}] },
+  { time: "13:30", title: "مشي 10-15 د بعد الأكل", note: "بينزل سكر الدم 12-22%", tags: [] },
+  { time: "14:00", title: "شغل / مهام أخف — لا قهوة!", note: "شاي أخضر مكان القهوة", tags: [] },
+  { time: "17:00", title: "وجبة قبل التمرين", note: "موز + زبدة فول سوداني / تمر", tags: [{t:"كاربز سريعة", c:"food"}] },
+  { time: "17:45", title: "تمرين مقاومة (45-60 د)", note: "حسب جدول الأسبوع", tags: [{t:"كرياتين 5غ", c:"sup"}] },
+  { time: "19:00", title: "وجبة بعد التمرين", note: "بروتين + كاربز للاستشفاء", tags: [{t:"بروتين 25-40غ", c:"sup"}, {t:"عشا", c:"food"}] },
+  { time: "20:00", title: "وقت شخصي / عيلة", note: "تخفيف الستاتس قبل النوم", tags: [] },
+  { time: "21:30", title: "روتين ما قبل النوم", note: "بطّل شاشات + إضاءة خفيفة", tags: [{t:"مغنيسيوم 200-400 ملغ", c:"sup"}] },
+  { time: "22:00", title: "تأمل / كتابة يوميات 5 د", note: "اكتب 3 أشياء ممتن لها", tags: [] },
+  { time: "22:30", title: "نوم 7.5 - 8 ساعات", note: "غرفة باردة (18-20°C) + ظلام كامل", tags: [] }
+];
+
+const SUPPLEMENTS = [
+  { name: "فيتامين D3", dose: "2000-4000 IU", time: "الصبح", food: "مع دهون", why: "صحة عظم + مناعة + مزاج. افحص 25(OH)D، الهدف 40-60 ng/mL." },
+  { name: "فيتامين B12", dose: "500-1000 mcg", time: "الصبح", food: "بدون أكل", why: "طاقة + جهاز عصبي. مهم خاصة إذا قليل لحم أحمر." },
+  { name: "Multivitamin", dose: "حبة وحدة", time: "مع الفطور", food: "مع أكل", why: "تغطية فجوات غذائية. ما يعوّض الأكل الصحي — استعمله كـ safety net." },
+  { name: "Omega-3", dose: "1000-2000 ملغ EPA+DHA", time: "مع الغدا", food: "مع دهون", why: "قلب + دماغ + التهابات. اختار منتج مفحوص للزئبق (IFOS)." },
+  { name: "مغنيسيوم Glycinate", dose: "200-400 ملغ", time: "قبل النوم بساعة", food: "بدون أكل", why: "نوم عميق + استرخاء عضل + قلق. تجنب Magnesium Oxide." },
+  { name: "زنك", dose: "15-25 ملغ", time: "مع الغدا/العشا", food: "مع أكل", why: "مناعة + تستوستيرون + شفا جروح. ما تاخده مع الكالسيوم." },
+  { name: "بروتين Whey", dose: "25-40 غ × 1-2", time: "بعد التمرين", food: "حسب الحاجة", why: "بناء عضل + شبع. الهدف 1.6-2.2 غ/كغ من وزن الجسم." },
+  { name: "كرياتين Monohydrate", dose: "5 غ يومياً", time: "أي وقت", food: "مع/بدون", why: "قوة + ضخامة عضل + إدراك. آمن جداً، +500 دراسة." }
+];
+
+const MEALS = [
+  { name: "الفطور", opts: ["3 بيض + شوفان بالحليب + توت", "زبادي يوناني + عسل + جوز + موز", "خبز قمح كامل + لبنة + زيتون + خضار"], macros: "بروتين 30-40غ — كاربز معتدلة" },
+  { name: "سناك صباحي", opts: ["حفنة لوز + تفاحة", "جزر + حمص (Hummus)", "بيضة مسلوقة + موز"], macros: "30-50غ كاربز + دهون صحية" },
+  { name: "الغدا", opts: ["دجاج مشوي + رز بسمتي + سلطة", "سمك سلمون + بطاطا + خضار سوتيه", "عدس/فاصوليا + برغل + فتوش"], macros: "بروتين 35-50غ — كاربز 60-90غ" },
+  { name: "قبل التمرين", opts: ["موز + قهوة", "تمر (3-4) + لوز", "خبز + عسل"], macros: "كاربز سريعة — خفيف" },
+  { name: "بعد التمرين", opts: ["بروتين شيك + موز", "دجاج + بطاطا حلوة", "تونا + رز"], macros: "بروتين 25-40غ + كاربز 50-80غ" },
+  { name: "العشا", opts: ["سمك مشوي + كينوا + خضار", "أومليت بالخضار + سلطة", "شوربة عدس + سلطة + خبز"], macros: "بروتين 25-35غ — كاربز أخف" }
+];
+
+const WORKOUT = [
+  { day: "الإثنين", focus: "Push (صدر/كتف/ترايسيبس)", ex: "Bench Press 4×6-8 • Overhead Press 3×8 • Incline DB 3×10 • Triceps 3×12", cardio: "مشي 20-30 د" },
+  { day: "الثلاثاء", focus: "كارديو + Core", ex: "Plank 3×45ث • Hanging Leg Raises 3×12 • Russian Twist 3×20", cardio: "Zone 2 cardio 30-40 د (نبض 130-145)" },
+  { day: "الأربعاء", focus: "Pull (ظهر/بايسبس)", ex: "Pull-ups 4×AMRAP • Barbell Row 4×6-8 • Lat Pulldown 3×10 • Curls 3×12", cardio: "مشي 20-30 د" },
+  { day: "الخميس", focus: "راحة نشطة", ex: "تمدد + Yoga 20-30 د", cardio: "مشي 30-45 د" },
+  { day: "الجمعة", focus: "Legs (أرجل + Glutes)", ex: "Squat 4×6-8 • Romanian Deadlift 4×8 • Leg Press 3×10 • Calf Raises 4×15", cardio: "—" },
+  { day: "السبت", focus: "Full Body / Functional", ex: "Deadlift 3×5 • Push-ups 3×AMRAP • KB Swings 3×15 • Farmer Walk 3×40م", cardio: "Zone 2 cardio 30 د" },
+  { day: "الأحد", focus: "راحة كاملة", ex: "تمدد خفيف فقط", cardio: "مشي عيلي 30-60 د" }
+];
+
+const RULES = [
+  { t: "نام 7-9 ساعات بأوقات ثابتة", w: "قلة النوم لأسبوع بتنزّل التستوستيرون 10-15% (Leproult & Van Cauter)" },
+  { t: "تعرّض لضوء الشمس أول 30-60 د بعد الصحيان", w: "بيضبط الساعة البيولوجية ويحسّن المزاج (د. Huberman)" },
+  { t: "كل 1.6 - 2.2 غ بروتين/كغ من وزنك", w: "أعلى مستوى مدعوم لبناء العضل (Phillips et al.)" },
+  { t: "تمرّن مقاومة 3-5 مرات بالأسبوع", w: "بيبني عضل + بيقوي العظم + بيطوّل العمر" },
+  { t: "أضف Zone 2 Cardio 2-3 مرات بالأسبوع", w: "بيحسّن الميتوكوندريا والقلب (د. Peter Attia)" },
+  { t: "اشرب 30-40 مل مي/كغ من وزنك يومياً", w: "الجفاف الخفيف بيخفض الأداء 10-20%" },
+  { t: "بطّل كافيين بعد 2 الظهر", w: "نص عمر الكافيين 5-6 ساعات — بيدمّر النوم العميق" },
+  { t: "خد المكملات بأوقاتها الصح", w: "D + Omega مع دهون / مغنيسيوم قبل النوم / كرياتين أي وقت" },
+  { t: "امشي 10-15 د بعد كل وجبة", w: "بينزّل سكر الدم 12-22% (Diabetes Care 2022)" },
+  { t: "اعمل Wind-down روتين قبل النوم بساعة", w: "تقليل الضوء الأزرق بيرفع الميلاتونين الطبيعي" },
+  { t: "اكتب 3 أشياء ممتن لها قبل النوم", w: "ثبت علمياً تحسين المزاج وتخفيف القلق (Emmons & McCullough)" },
+  { t: "خد يوم راحة كامل بالأسبوع", w: "العضل بيكبر بالراحة مش بالتمرين — Overtraining بيوقف التقدم" }
+];
+
+const DS_KEY = 'dailySystemChecks';
+function getDailyChecks() {
+  const today = todayISO();
+  const all = JSON.parse(localStorage.getItem(DS_KEY) || '{}');
+  return all[today] || {};
+}
+function setDailyCheck(idx, val) {
+  const today = todayISO();
+  const all = JSON.parse(localStorage.getItem(DS_KEY) || '{}');
+  if (!all[today]) all[today] = {};
+  all[today][idx] = val;
+  localStorage.setItem(DS_KEY, JSON.stringify(all));
+}
+function toggleTimelineItem(idx) {
+  const checks = getDailyChecks();
+  setDailyCheck(idx, !checks[idx]);
+  renderDailySystem();
+}
+function resetDailySystem() {
+  if (!confirm('متأكد بدك تعيد تعيين تشيكات اليوم؟')) return;
+  const today = todayISO();
+  const all = JSON.parse(localStorage.getItem(DS_KEY) || '{}');
+  delete all[today];
+  localStorage.setItem(DS_KEY, JSON.stringify(all));
+  renderDailySystem();
+}
+
+function renderDailySystem() {
+  const checks = getDailyChecks();
+  const tl = document.getElementById('dsTimeline');
+  if (tl) {
+    tl.innerHTML = DAILY_TIMELINE.map((it, i) => {
+      const done = checks[i];
+      const tags = it.tags.map(t => `<span class="ti-tag ${t.c}">${t.t}</span>`).join('');
+      return `<div class="timeline-item ${done?'done':''}">
+        <div class="ti-time">${it.time}</div>
+        <div class="ti-content">
+          <strong>${it.title} ${tags}</strong>
+          <small>${it.note}</small>
+        </div>
+        <div class="ti-check ${done?'checked':''}" onclick="toggleTimelineItem(${i})">✓</div>
+      </div>`;
+    }).join('');
+  }
+  const doneCount = DAILY_TIMELINE.filter((_, i) => checks[i]).length;
+  const pct = Math.round((doneCount / DAILY_TIMELINE.length) * 100);
+  const fill = document.getElementById('dsProgressFill');
+  const txt = document.getElementById('dsProgressText');
+  if (fill) fill.style.width = pct + '%';
+  if (txt) txt.textContent = `${doneCount} / ${DAILY_TIMELINE.length} عادة (${pct}%)`;
+
+  const sg = document.getElementById('dsSupplements');
+  if (sg && !sg.dataset.rendered) {
+    sg.innerHTML = SUPPLEMENTS.map(s => `<div class="sup-card">
+      <h3>${s.name}<span class="sup-dose">${s.dose}</span></h3>
+      <div class="sup-row"><b>الوقت:</b> ${s.time}</div>
+      <div class="sup-row"><b>مع الأكل:</b> ${s.food}</div>
+      <div class="sup-why">${s.why}</div>
+    </div>`).join('');
+    sg.dataset.rendered = '1';
+  }
+
+  const mg = document.getElementById('dsMeals');
+  if (mg && !mg.dataset.rendered) {
+    mg.innerHTML = MEALS.map(m => `<div class="meal-card">
+      <h4>${m.name}</h4>
+      <div class="meal-options">
+        ${m.opts.map((o,i) => `<div class="meal-opt"><span class="opt-num">خيار ${i+1}</span>${o}</div>`).join('')}
+      </div>
+      <div class="meal-macros">${m.macros}</div>
+    </div>`).join('') + `<div class="meal-card" style="background: rgba(245,158,11,0.1); border-color: var(--warn);">
+      <h4>القاعدة الذهبية</h4>
+      <div style="font-size: 13px; line-height: 1.7;">نص الصحن خضار، ربع بروتين، ربع كاربز ذكية + دهون صحية. اشرب 2.5 - 3.5 لتر مي يومياً.</div>
+    </div>`;
+    mg.dataset.rendered = '1';
+  }
+
+  const wg = document.getElementById('dsWorkout');
+  if (wg && !wg.dataset.rendered) {
+    wg.innerHTML = WORKOUT.map(w => `<div class="workout-day">
+      <h4>${w.day}<span class="focus-tag">${w.focus}</span></h4>
+      <div class="ex-list">${w.ex}</div>
+      <div class="ex-cardio">كارديو/حركة: ${w.cardio}</div>
+    </div>`).join('');
+    wg.dataset.rendered = '1';
+  }
+
+  const rg = document.getElementById('dsRules');
+  if (rg && !rg.dataset.rendered) {
+    rg.innerHTML = RULES.map((r,i) => `<div class="rule-item">
+      <div class="rule-num">${i+1}</div>
+      <div class="rule-text"><strong>${r.t}</strong><small>${r.w}</small></div>
+    </div>`).join('');
+    rg.dataset.rendered = '1';
+  }
+}
+
+// ============ TABS ============
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'daily-system') renderDailySystem();
+  });
+});
+document.querySelectorAll('.ds-subtab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ds-subtab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.ds-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.pane).classList.add('active');
+  });
+});
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTasks();
+  });
+});
+
+// ============ INIT ============
+function renderAll() {
+  renderTasks();
+  renderExpenses();
+  renderHabits();
+  renderSchedule();
+  renderDashboard();
+  renderDailySystem();
+}
+function init() {
+  loadState();
+  document.getElementById('dateDisplay').innerHTML = `اليوم: <strong>${formatDate(new Date())}</strong>`;
+  document.getElementById('apptDate').value = todayISO();
+  document.getElementById('taskDue').value = '';
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
